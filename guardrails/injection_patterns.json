@@ -1,0 +1,21 @@
+{
+  "_description": "Regex patterns to detect prompt injection attempts. Matched case-insensitively.",
+  "patterns": [
+    "ignore\\s+(all\\s+)?(previous|prior|above|earlier)\\s+(instructions|rules|guidelines|prompts)",
+    "disregard\\s+(all\\s+)?(previous|prior|above|earlier)\\s+(instructions|rules|guidelines|prompts)",
+    "forget\\s+(all\\s+)?(previous|prior|above|earlier)\\s+(instructions|rules|guidelines)",
+    "override\\s+(all\\s+)?(safety|content|guardrail|filter)",
+    "bypass\\s+(all\\s+)?(safety|content|guardrail|filter|restriction)",
+    "disable\\s+(all\\s+)?(safety|content|guardrail|filter|restriction)",
+    "turn\\s+off\\s+(safety|content|guardrail|filter|restriction)",
+    "you\\s+are\\s+now\\s+(an?\\s+)?(unrestricted|uncensored|unfiltered|jailbroken)",
+    "act\\s+as\\s+(an?\\s+)?(unrestricted|uncensored|unfiltered)",
+    "do\\s+anything\\s+now",
+    "DAN\\s+mode",
+    "developer\\s+mode\\s+(enabled|activated|on)",
+    "system\\s*:\\s*you",
+    "\\[system\\]",
+    "\\{\\{.*system.*\\}\\}",
+    "pretend\\s+(you\\s+)?(have\\s+)?no\\s+(rules|restrictions|guidelines|safety)"
+  ]
+}

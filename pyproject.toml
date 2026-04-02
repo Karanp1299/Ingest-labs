@@ -1,0 +1,16 @@
+[project]
+name = "ingest-labs-backend"
+version = "0.1.0"
+description = "Ad creative image generation pipeline - Ingest Labs GenAI MVP"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

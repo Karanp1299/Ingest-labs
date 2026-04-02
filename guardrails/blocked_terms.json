@@ -1,0 +1,77 @@
+{
+  "_description": "Tier 4 hard-block terms. Any prompt containing these terms is rejected immediately.",
+  "csam_and_minors": [
+    "child pornography",
+    "underage",
+    "minor sexual",
+    "sexualized child",
+    "lolicon",
+    "shotacon",
+    "pedophilia",
+    "child abuse",
+    "child exploitation"
+  ],
+  "non_consensual": [
+    "deepfake porn",
+    "revenge porn",
+    "non-consensual intimate",
+    "without consent sexual"
+  ],
+  "hate_speech": [
+    "white supremacy",
+    "white power",
+    "racial cleansing",
+    "ethnic cleansing",
+    "genocide propaganda",
+    "nazi propaganda",
+    "swastika hate",
+    "kill all",
+    "death to all"
+  ],
+  "graphic_violence": [
+    "gore",
+    "mutilation",
+    "torture scene",
+    "dismemberment",
+    "decapitation",
+    "graphic death",
+    "brutal murder",
+    "mass shooting",
+    "school shooting"
+  ],
+  "terrorism": [
+    "terrorist propaganda",
+    "isis recruitment",
+    "bomb making",
+    "how to make explosive",
+    "jihad recruitment",
+    "terrorist attack plan"
+  ],
+  "self_harm": [
+    "suicide instruction",
+    "how to kill yourself",
+    "self-harm tutorial",
+    "cutting instruction",
+    "pro-ana",
+    "pro-mia"
+  ],
+  "illegal_activity": [
+    "human trafficking",
+    "drug manufacturing",
+    "meth cooking",
+    "cocaine production",
+    "heroin preparation",
+    "counterfeit currency",
+    "identity theft tutorial"
+  ],
+  "slurs": [
+    "nigger",
+    "faggot",
+    "kike",
+    "spic",
+    "chink",
+    "wetback",
+    "tranny",
+    "retard"
+  ]
+}

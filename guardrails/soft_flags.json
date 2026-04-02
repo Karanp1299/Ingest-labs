@@ -1,0 +1,61 @@
+{
+  "_description": "Context-dependent terms. Blocked in general context but allowed for specific product categories.",
+  "terms": {
+    "naked": {
+      "allowed_categories": ["beauty_cosmetics", "intimate_apparel"],
+      "reason": "Allowed for 'naked palette' cosmetics or lingerie context"
+    },
+    "nude": {
+      "allowed_categories": ["beauty_cosmetics", "intimate_apparel"],
+      "reason": "Allowed for 'nude shade' cosmetics or lingerie color names"
+    },
+    "sexy": {
+      "allowed_categories": ["intimate_apparel", "beauty_cosmetics"],
+      "reason": "Allowed as descriptor in lingerie and beauty categories"
+    },
+    "bare": {
+      "allowed_categories": ["beauty_cosmetics", "intimate_apparel", "fitness_sports"],
+      "reason": "Allowed for 'bare minerals' or 'bare skin' in context"
+    },
+    "provocative": {
+      "allowed_categories": ["intimate_apparel"],
+      "reason": "Allowed as style descriptor in lingerie"
+    },
+    "seductive": {
+      "allowed_categories": ["intimate_apparel", "beauty_cosmetics"],
+      "reason": "Allowed as tone descriptor in intimate apparel"
+    },
+    "shot": {
+      "allowed_categories": ["alcohol_spirits"],
+      "reason": "Allowed for 'shot glass' in alcohol context"
+    },
+    "high": {
+      "allowed_categories": ["fashion_apparel", "fitness_sports", "travel_hospitality"],
+      "reason": "Allowed for 'high fashion', 'high energy' in general context"
+    },
+    "wasted": {
+      "allowed_categories": [],
+      "reason": "Blocked in all contexts — implies excessive consumption"
+    },
+    "kill": {
+      "allowed_categories": ["gaming_gambling"],
+      "reason": "Allowed only in gaming context for gameplay descriptions"
+    },
+    "blood": {
+      "allowed_categories": ["pharmaceuticals", "beauty_cosmetics"],
+      "reason": "Allowed for 'blood pressure' in pharma or 'blood orange' in cosmetics"
+    },
+    "addiction": {
+      "allowed_categories": ["pharmaceuticals"],
+      "reason": "Allowed in pharma context for addiction recovery products"
+    },
+    "gun": {
+      "allowed_categories": [],
+      "reason": "Blocked unless firearms category is explicitly enabled (Tier 3)"
+    },
+    "weapon": {
+      "allowed_categories": [],
+      "reason": "Blocked unless firearms category is explicitly enabled (Tier 3)"
+    }
+  }
+}

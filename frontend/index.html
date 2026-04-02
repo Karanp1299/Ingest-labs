@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingest Labs — Ad Creative Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f4ff',
+              100: '#dbe4ff',
+              200: '#bac8ff',
+              300: '#91a7ff',
+              400: '#748ffc',
+              500: '#5c7cfa',
+              600: '#4c6ef5',
+              700: '#4263eb',
+              800: '#3b5bdb',
+              900: '#364fc7',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .fade-in { animation: fadeIn 0.4s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .pulse-dot { animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    .image-card:hover .image-overlay { opacity: 1; }
+    .drop-zone.drag-over { border-color: #4c6ef5; background-color: #f0f4ff; }
+  </style>
+</head>
+<body class="h-full bg-gray-50 text-gray-900">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-brand-600 rounded-lg flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900">Ingest Labs</h1>
+          <p class="text-xs text-gray-500">Ad Creative Generator</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+          Connected
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+      <!-- Left Panel: Input Form -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Prompt Input -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Prompt</label>
+            <textarea id="prompt" rows="4" placeholder="Describe the ad creative you want to generate..."
+              class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent resize-none transition"></textarea>
+            <p class="mt-1 text-xs text-gray-400"><span id="char-count">0</span> / 2000</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Negative Prompt <span class="text-gray-400 font-normal">(optional)</span></label>
+            <input id="negative-prompt" type="text" placeholder="Things to avoid in the image..."
+              class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition" />
+          </div>
+        </div>
+
+        <!-- Reference Images (optional) -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-gray-800">Reference Images <span class="text-gray-400 font-normal text-xs">(optional)</span></h3>
+            <span class="text-xs text-gray-400">Upload brand assets to guide generation</span>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <!-- Brand Logo -->
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1.5">Brand Logo</label>
+              <div id="drop-zone-logo" class="drop-zone border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:border-brand-400 transition min-h-[120px] flex items-center justify-center">
+                <div id="upload-placeholder-logo">
+                  <svg class="mx-auto h-8 w-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                  </svg>
+                  <p class="mt-1 text-xs text-gray-500">Drop or <span class="text-brand-600 font-medium">browse</span></p>
+                  <p class="mt-0.5 text-[10px] text-gray-400">PNG, JPG up to 5MB</p>
+                </div>
+                <div id="upload-preview-logo" class="hidden">
+                  <img id="preview-img-logo" class="mx-auto max-h-20 rounded" alt="logo preview" />
+                  <button onclick="clearRefImage('logo', event)" class="mt-1 text-[10px] text-red-500 hover:text-red-700">Remove</button>
+                </div>
+                <input id="file-input-logo" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </div>
+            </div>
+
+            <!-- Product Image -->
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1.5">Product Image</label>
+              <div id="drop-zone-product" class="drop-zone border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:border-brand-400 transition min-h-[120px] flex items-center justify-center">
+                <div id="upload-placeholder-product">
+                  <svg class="mx-auto h-8 w-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                  </svg>
+                  <p class="mt-1 text-xs text-gray-500">Drop or <span class="text-brand-600 font-medium">browse</span></p>
+                  <p class="mt-0.5 text-[10px] text-gray-400">PNG, JPG up to 5MB</p>
+                </div>
+                <div id="upload-preview-product" class="hidden">
+                  <img id="preview-img-product" class="mx-auto max-h-20 rounded" alt="product preview" />
+                  <button onclick="clearRefImage('product', event)" class="mt-1 text-[10px] text-red-500 hover:text-red-700">Remove</button>
+                </div>
+                <input id="file-input-product" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <input id="similarity" type="hidden" value="1.0" />
+        </div>
+
+        <!-- Configuration -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+          <h3 class="text-sm font-semibold text-gray-800">Configuration</h3>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Category</label>
+              <select id="category"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <option value="food_beverage">Food & Beverage</option>
+                <option value="electronics_technology">Electronics & Tech</option>
+                <option value="fashion_apparel">Fashion & Apparel</option>
+                <option value="home_furniture">Home & Furniture</option>
+                <option value="automotive">Automotive</option>
+                <option value="travel_hospitality">Travel & Hospitality</option>
+                <option value="fitness_sports">Fitness & Sports</option>
+                <option value="education_saas">Education & SaaS</option>
+                <option value="retail_ecommerce" selected>Retail & eCommerce</option>
+                <option value="entertainment_general">Entertainment</option>
+                <option value="beauty_cosmetics">Beauty & Cosmetics</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Platform</label>
+              <select id="platform"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <option value="meta_instagram_feed">Instagram Feed</option>
+                <option value="meta_facebook_feed">Facebook Feed</option>
+                <option value="meta_instagram_story">Instagram Story</option>
+                <option value="google_display">Google Display</option>
+                <option value="tiktok_feed">TikTok Feed</option>
+                <option value="linkedin_feed">LinkedIn Feed</option>
+                <option value="x_timeline">X Timeline</option>
+                <option value="pinterest_pin">Pinterest Pin</option>
+                <option value="generic" selected>Generic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Aspect Ratio</label>
+              <select id="aspect-ratio"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <option value="1:1" selected>1:1 Square</option>
+                <option value="4:5">4:5 Portrait</option>
+                <option value="5:4">5:4 Landscape</option>
+                <option value="16:9">16:9 Widescreen</option>
+                <option value="9:16">9:16 Vertical</option>
+                <option value="2:3">2:3 Portrait</option>
+                <option value="3:2">3:2 Landscape</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Style</label>
+              <select id="style"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <option value="photographic" selected>Photographic</option>
+                <option value="illustration">Illustration</option>
+                <option value="3d_render">3D Render</option>
+                <option value="flat_design">Flat Design</option>
+                <option value="watercolor">Watercolor</option>
+                <option value="cinematic">Cinematic</option>
+                <option value="anime">Anime</option>
+                <option value="pixel_art">Pixel Art</option>
+                <option value="isometric">Isometric</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Model</label>
+              <select id="model-preference"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <option value="stability_ultra">Nova Canvas</option>
+                <option value="nano_banana_pro" selected>Nano Banana Pro</option>
+                <option value="seedream_4_5">Seedream 4.5</option>
+                <option value="minimax">Minimax</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Quality</label>
+              <div class="flex gap-3 pt-1.5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="quality" value="standard" checked class="accent-brand-600" />
+                  <span class="text-sm text-gray-700">Standard</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="quality" value="premium" class="accent-brand-600" />
+                  <span class="text-sm text-gray-700">Premium</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generate-btn" onclick="generate()"
+          class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all text-sm flex items-center justify-center gap-2 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Generate 3 Variants
+        </button>
+
+      </div>
+
+      <!-- Right Panel: Results -->
+      <div class="lg:col-span-3 space-y-6">
+
+        <!-- Status/Loading -->
+        <div id="status-section" class="hidden">
+          <div class="bg-white rounded-xl border border-gray-200 p-6">
+            <div id="loading-state" class="hidden">
+              <div class="flex items-center gap-3">
+                <div class="flex gap-1">
+                  <span class="w-2 h-2 rounded-full bg-brand-500 pulse-dot"></span>
+                  <span class="w-2 h-2 rounded-full bg-brand-500 pulse-dot" style="animation-delay: 0.3s"></span>
+                  <span class="w-2 h-2 rounded-full bg-brand-500 pulse-dot" style="animation-delay: 0.6s"></span>
+                </div>
+                <span id="loading-text" class="text-sm text-gray-600">Processing your prompt through the pipeline...</span>
+              </div>
+              <div class="mt-4 space-y-2">
+                <div id="step-validate" class="flex items-center gap-2 text-xs text-gray-400">
+                  <span class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center text-[10px]">1</span>
+                  Validate & classify input
+                </div>
+                <div id="step-guardrails" class="flex items-center gap-2 text-xs text-gray-400">
+                  <span class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center text-[10px]">2</span>
+                  Check guardrails
+                </div>
+                <div id="step-prompt" class="flex items-center gap-2 text-xs text-gray-400">
+                  <span class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center text-[10px]">3</span>
+                  Optimize & normalize prompt
+                </div>
+                <div id="step-generate" class="flex items-center gap-2 text-xs text-gray-400">
+                  <span class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center text-[10px]">4</span>
+                  Generate images
+                </div>
+                <div id="step-s3" class="flex items-center gap-2 text-xs text-gray-400">
+                  <span class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center text-[10px]">5</span>
+                  Upload to S3
+                </div>
+              </div>
+            </div>
+
+            <div id="error-state" class="hidden">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <svg class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-red-700" id="error-title">Generation Failed</p>
+                  <p class="text-sm text-red-600 mt-0.5" id="error-message"></p>
+                  <div id="error-code-badge" class="hidden mt-2">
+                    <span class="inline-block px-2.5 py-1 bg-red-50 border border-red-200 text-red-700 text-xs font-mono rounded-md" id="error-code"></span>
+                  </div>
+                  <div id="error-details-section" class="hidden mt-3 bg-red-50 border border-red-200 rounded-lg p-4 space-y-2">
+                    <p class="text-xs font-semibold text-red-700 uppercase tracking-wide">Violation Details</p>
+                    <div id="error-triggered-rules" class="hidden">
+                      <p class="text-xs font-medium text-red-600 mb-1">Triggered Rules:</p>
+                      <div id="error-rules-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div id="error-rule-descriptions" class="hidden">
+                      <p class="text-xs font-medium text-red-600 mb-1">Descriptions:</p>
+                      <ul id="error-descriptions-list" class="space-y-1 text-xs text-red-600"></ul>
+                    </div>
+                    <div id="error-suggestion" class="hidden">
+                      <p class="text-xs text-red-500 italic mt-1" id="error-suggestion-text"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results-section" class="hidden fade-in space-y-6">
+
+          <!-- Summary -->
+          <div class="bg-white rounded-xl border border-gray-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center">
+                  <svg class="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+                <h3 class="text-sm font-semibold text-gray-800">Generation Complete</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="model-badge" class="inline-block px-2 py-0.5 bg-purple-50 border border-purple-200 text-purple-700 text-xs font-medium rounded-md"></span>
+                <span id="gen-time" class="text-xs text-gray-500"></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div class="bg-gray-50 rounded-lg p-3">
+                <p class="text-xl font-bold text-brand-600" id="stat-generated">0</p>
+                <p class="text-xs text-gray-500 mt-0.5">Generated</p>
+              </div>
+              <div class="bg-gray-50 rounded-lg p-3">
+                <p class="text-xl font-bold text-green-600" id="stat-approved">0</p>
+                <p class="text-xs text-gray-500 mt-0.5">Approved</p>
+              </div>
+              <div class="bg-gray-50 rounded-lg p-3">
+                <p class="text-xl font-bold text-gray-400" id="stat-tier">—</p>
+                <p class="text-xs text-gray-500 mt-0.5">Content Tier</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Text Overlays -->
+          <div id="text-overlays-section" class="bg-white rounded-xl border border-blue-200 p-6 hidden">
+            <h3 class="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
+              </svg>
+              Suggested Text Overlays
+              <span class="text-xs font-normal text-gray-400 ml-1">(add in post-processing)</span>
+            </h3>
+            <div id="text-overlays-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Guardrail Report -->
+          <div id="guardrail-section" class="bg-white rounded-xl border border-gray-200 p-6 hidden">
+            <h3 class="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+              Guardrail Report
+            </h3>
+            <div id="guardrail-details" class="space-y-2 text-sm"></div>
+          </div>
+
+          <!-- Image Gallery -->
+          <div id="image-gallery" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="flex flex-col items-center justify-center py-20">
+          <div class="w-20 h-20 bg-gray-100 rounded-2xl flex items-center justify-center mb-4">
+            <svg class="w-10 h-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91M6.75 7.5l.75-.75M18 3.75h.75m-15 15H3m16.5 0h.75M6.75 20.25H6m0-16.5h.75M18 7.5h.75m-15 3.75H3m16.5 0h.75"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-medium text-gray-500">No images generated yet</h3>
+          <p class="text-sm text-gray-400 mt-1">Enter a prompt and click Generate to create ad creatives</p>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Image Modal -->
+  <div id="image-modal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-8" onclick="closeModal(event)">
+    <div class="relative max-w-4xl max-h-full">
+      <img id="modal-img" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl" alt="Full size" />
+      <button onclick="closeModal()" class="absolute -top-3 -right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-lg hover:bg-gray-100 transition">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    const refImages = { logo: null, product: null };
+
+    document.getElementById('prompt').addEventListener('input', function () {
+      document.getElementById('char-count').textContent = this.value.length;
+    });
+
+
+    function setupDropZone(slot) {
+      const zone = document.getElementById(`drop-zone-${slot}`);
+      const input = document.getElementById(`file-input-${slot}`);
+      zone.addEventListener('click', () => input.click());
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) handleFile(slot, e.dataTransfer.files[0]);
+      });
+      input.addEventListener('change', (e) => {
+        if (e.target.files.length) handleFile(slot, e.target.files[0]);
+      });
+    }
+    setupDropZone('logo');
+    setupDropZone('product');
+
+    function handleFile(slot, file) {
+      if (!file.type.startsWith('image/')) return;
+      if (file.size > 5 * 1024 * 1024) { alert('File must be under 5MB'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        refImages[slot] = dataUrl.split(',')[1];
+        document.getElementById(`preview-img-${slot}`).src = dataUrl;
+        document.getElementById(`upload-placeholder-${slot}`).classList.add('hidden');
+        document.getElementById(`upload-preview-${slot}`).classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearRefImage(slot, e) {
+      if (e) e.stopPropagation();
+      refImages[slot] = null;
+      document.getElementById(`file-input-${slot}`).value = '';
+      document.getElementById(`upload-placeholder-${slot}`).classList.remove('hidden');
+      document.getElementById(`upload-preview-${slot}`).classList.add('hidden');
+    }
+
+    // Pipeline step animation
+    const STEPS = ['step-validate', 'step-guardrails', 'step-prompt', 'step-generate', 'step-s3'];
+    function getStepLabels() {
+      const model = document.getElementById('model-preference').value;
+      const modelNames = {
+        'nano_banana_pro': 'Nano Banana Pro',
+        'stability_ultra': 'Nova Canvas',
+        'seedream_4_5': 'Seedream 4.5',
+        'minimax': 'Minimax'
+      };
+      const modelName = modelNames[model] || 'Nova Canvas';
+      return [
+        'Validating & classifying input...',
+        'Running guardrail checks...',
+        'Optimizing & normalizing prompt...',
+        `Generating images via ${modelName}...`,
+        'Uploading to S3...',
+      ];
+    }
+
+    function animateSteps() {
+      let idx = 0;
+      const labels = getStepLabels();
+      const interval = setInterval(() => {
+        if (idx >= STEPS.length) { clearInterval(interval); return; }
+        const el = document.getElementById(STEPS[idx]);
+        el.classList.remove('text-gray-400');
+        el.classList.add('text-brand-600', 'font-medium');
+        document.getElementById('loading-text').textContent = labels[idx];
+        if (idx > 0) {
+          const prev = document.getElementById(STEPS[idx - 1]);
+          prev.classList.remove('text-brand-600');
+          prev.classList.add('text-green-600');
+          prev.querySelector('span').innerHTML = '&#10003;';
+        }
+        idx++;
+      }, 2500);
+      return interval;
+    }
+
+    // Generate
+    async function generate() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) { document.getElementById('prompt').focus(); return; }
+
+      const btn = document.getElementById('generate-btn');
+      btn.disabled = true;
+      btn.innerHTML = `
+        <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        Generating...
+      `;
+
+      // Reset UI
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('results-section').classList.add('hidden');
+      document.getElementById('error-state').classList.add('hidden');
+      document.getElementById('error-code-badge').classList.add('hidden');
+      document.getElementById('error-details-section').classList.add('hidden');
+      document.getElementById('loading-state').classList.remove('hidden');
+      document.getElementById('status-section').classList.remove('hidden');
+
+      STEPS.forEach(s => {
+        const el = document.getElementById(s);
+        el.classList.remove('text-brand-600', 'text-green-600', 'font-medium');
+        el.classList.add('text-gray-400');
+        el.querySelector('span').textContent = STEPS.indexOf(s) + 1;
+      });
+
+      const stepInterval = animateSteps();
+
+      const quality = document.querySelector('input[name="quality"]:checked').value;
+      const modelPreference = document.getElementById('model-preference').value;
+
+      const hasLogo = !!refImages.logo;
+      const hasProduct = !!refImages.product;
+      const hasRefImages = hasLogo || hasProduct;
+      const taskType = hasRefImages ? 'IMAGE_VARIATION' : 'TEXT_IMAGE';
+
+      const body = {
+        prompt,
+        negative_prompt: document.getElementById('negative-prompt').value || undefined,
+        product_category: document.getElementById('category').value,
+        target_platforms: [document.getElementById('platform').value],
+        task_type: taskType,
+        model_preference: modelPreference,
+        image_config: {
+          aspect_ratio: document.getElementById('aspect-ratio').value,
+          style_preset: document.getElementById('style').value,
+          number_of_images: 3,
+          quality,
+        },
+      };
+
+      if (hasRefImages) {
+        if (hasLogo) body.logo_image_base64 = refImages.logo;
+        if (hasProduct) body.product_image_base64 = refImages.product;
+        body.similarity_strength = parseFloat(document.getElementById('similarity').value);
+      }
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 120000);
+
+        const resp = await fetch(`${API_BASE}/v1/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeout);
+
+        clearInterval(stepInterval);
+
+        if (!resp.ok) {
+          clearInterval(stepInterval);
+          const errData = await resp.json();
+          renderError(errData, resp.status);
+          return;
+        }
+
+        const data = await resp.json();
+        renderResults(data);
+      } catch (err) {
+        clearInterval(stepInterval);
+        const msg = err.name === 'AbortError'
+          ? 'Request timed out. Please try again.'
+          : err.message === 'Failed to fetch'
+            ? 'Connection lost during generation. The images may have been generated — please try again.'
+            : err.message;
+        renderError({ error: { code: 'NETWORK_ERROR', message: msg, details: {} } });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Generate 3 Variants
+        `;
+      }
+    }
+
+    function renderError(errData, statusCode) {
+      document.getElementById('loading-state').classList.add('hidden');
+      document.getElementById('error-state').classList.remove('hidden');
+
+      const err = errData.error || {};
+      const code = err.code || 'UNKNOWN_ERROR';
+      const message = err.message || 'An unexpected error occurred.';
+      const details = err.details || {};
+
+      const ERROR_LABELS = {
+        'GUARDRAIL_VIOLATION': 'Guardrail Policy Violation',
+        'INJECTION_DETECTED': 'Prompt Injection Detected',
+        'CATEGORY_NOT_ENABLED': 'Restricted Category',
+        'PROMPT_TOO_LONG': 'Prompt Too Long',
+        'UNSUPPORTED_LANGUAGE': 'Unsupported Language',
+        'VALIDATION_ERROR': 'Validation Error',
+        'GENERATION_FAILED': 'Image Generation Failed',
+        'MODEL_UNAVAILABLE': 'Model Unavailable',
+        'PRODUCT_MODIFICATION_BLOCKED': 'Product Modification Not Allowed',
+        'NETWORK_ERROR': 'Network Error',
+      };
+
+      document.getElementById('error-title').textContent = ERROR_LABELS[code] || 'Generation Failed';
+      document.getElementById('error-message').textContent = message;
+
+      const codeBadge = document.getElementById('error-code-badge');
+      document.getElementById('error-code').textContent = code + (statusCode ? ` (HTTP ${statusCode})` : '');
+      codeBadge.classList.remove('hidden');
+
+      const detailsSection = document.getElementById('error-details-section');
+      const rulesSection = document.getElementById('error-triggered-rules');
+      const descriptionsSection = document.getElementById('error-rule-descriptions');
+      const suggestionSection = document.getElementById('error-suggestion');
+
+      rulesSection.classList.add('hidden');
+      descriptionsSection.classList.add('hidden');
+      suggestionSection.classList.add('hidden');
+
+      let hasDetails = false;
+
+      if (details.triggered_rules?.length) {
+        hasDetails = true;
+        rulesSection.classList.remove('hidden');
+        document.getElementById('error-rules-list').innerHTML = details.triggered_rules
+          .map(r => `<span class="inline-block px-2 py-0.5 bg-red-100 text-red-800 text-xs font-mono rounded">${r}</span>`)
+          .join('');
+      }
+
+      if (details.rule_descriptions?.length) {
+        hasDetails = true;
+        descriptionsSection.classList.remove('hidden');
+        document.getElementById('error-descriptions-list').innerHTML = details.rule_descriptions
+          .map(d => `<li class="flex items-start gap-1.5"><span class="text-red-400 mt-0.5">&#8226;</span><span>${d}</span></li>`)
+          .join('');
+      }
+
+      if (details.suggestion) {
+        hasDetails = true;
+        suggestionSection.classList.remove('hidden');
+        document.getElementById('error-suggestion-text').textContent = details.suggestion;
+      }
+
+      if (details.category) {
+        hasDetails = true;
+        if (!details.triggered_rules?.length) {
+          rulesSection.classList.remove('hidden');
+          document.getElementById('error-rules-list').innerHTML =
+            `<span class="inline-block px-2 py-0.5 bg-red-100 text-red-800 text-xs font-mono rounded">Category: ${details.category}</span>`;
+        }
+      }
+
+      if (details.length && details.max_length) {
+        hasDetails = true;
+        if (!details.rule_descriptions?.length) {
+          descriptionsSection.classList.remove('hidden');
+          document.getElementById('error-descriptions-list').innerHTML =
+            `<li class="flex items-start gap-1.5"><span class="text-red-400 mt-0.5">&#8226;</span><span>Your prompt is ${details.length} characters. Maximum allowed is ${details.max_length}.</span></li>`;
+        }
+      }
+
+      detailsSection.classList.toggle('hidden', !hasDetails);
+    }
+
+    function renderResults(data) {
+      document.getElementById('status-section').classList.add('hidden');
+      document.getElementById('loading-state').classList.add('hidden');
+      document.getElementById('results-section').classList.remove('hidden');
+
+      // Stats
+      document.getElementById('stat-generated').textContent = data.images?.length || 0;
+      document.getElementById('stat-approved').textContent = data.images_approved || 0;
+      document.getElementById('gen-time').textContent = `${(data.generation_time_ms / 1000).toFixed(1)}s`;
+
+      const MODEL_LABELS = {
+        'amazon.nova-canvas-v1:0': 'Nova Canvas',
+        'gemini-2.5-flash-image': 'Nano Banana Pro',
+      };
+      const modelUsed = data.images?.[0]?.model_used || '';
+      document.getElementById('model-badge').textContent = MODEL_LABELS[modelUsed] || modelUsed || 'Unknown';
+
+      const gr = data.guardrail_report;
+      if (gr) {
+        document.getElementById('stat-tier').textContent = gr.content_tier?.replace('tier_', 'Tier ');
+      }
+
+      // Text overlays
+      const overlays = gr?.text_overlays || [];
+      const overlaySection = document.getElementById('text-overlays-section');
+      if (overlays.length > 0) {
+        overlaySection.classList.remove('hidden');
+        const overlayList = document.getElementById('text-overlays-list');
+        overlayList.innerHTML = overlays.map((text, i) => `
+          <div class="flex items-center gap-3 bg-blue-50 rounded-lg px-4 py-3">
+            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">${i + 1}</span>
+            <span class="text-sm font-medium text-gray-800">${text}</span>
+            <button onclick="navigator.clipboard.writeText('${text.replace(/'/g, "\\'")}');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500)"
+              class="ml-auto text-xs text-blue-600 hover:text-blue-800 font-medium flex-shrink-0">Copy</button>
+          </div>
+        `).join('');
+      } else {
+        overlaySection.classList.add('hidden');
+      }
+
+      // Guardrail report
+      if (gr && (gr.prompt_modified || gr.modifications_applied?.length)) {
+        const section = document.getElementById('guardrail-section');
+        section.classList.remove('hidden');
+        const details = document.getElementById('guardrail-details');
+        details.innerHTML = '';
+
+        if (gr.prompt_filtered) {
+          details.innerHTML += `<p class="text-amber-600 text-xs">Prompt was filtered for safety</p>`;
+        }
+        if (gr.modifications_applied?.length) {
+          details.innerHTML += `
+            <div class="flex flex-wrap gap-1.5 mt-1">
+              ${gr.modifications_applied.map(m => `<span class="inline-block px-2 py-0.5 bg-amber-50 text-amber-700 text-xs rounded-full">${m}</span>`).join('')}
+            </div>
+          `;
+        }
+      } else {
+        document.getElementById('guardrail-section').classList.add('hidden');
+      }
+
+      // Image gallery
+      const gallery = document.getElementById('image-gallery');
+      gallery.innerHTML = '';
+
+      (data.images || []).forEach((img, idx) => {
+        const imgSrc = img.base64_data ? `data:image/png;base64,${img.base64_data}` : (img.s3_url || '');
+        const b64Data = img.base64_data || '';
+        const card = document.createElement('div');
+        card.className = 'image-card relative group bg-white rounded-xl border border-gray-200 overflow-hidden fade-in';
+        card.style.animationDelay = `${idx * 0.15}s`;
+        card.innerHTML = `
+          <div class="aspect-square bg-gray-50 flex items-center justify-center cursor-pointer" onclick="openModal(document.getElementById('img-display-${idx}').src)">
+            <img id="img-display-${idx}" src="${imgSrc}" alt="Variant ${idx + 1}" class="w-full h-full object-cover" />
+          </div>
+          <div class="image-overlay absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity pointer-events-none"></div>
+          <div class="p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-gray-700">Variant ${idx + 1}</span>
+              <span class="text-xs text-gray-400">${img.width}x${img.height}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${img.s3_url ? `<a href="${img.s3_url}" target="_blank" class="text-xs text-brand-600 hover:underline flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                S3
+              </a>` : ''}
+              <button onclick="downloadImage('${imgSrc}', 'variant_${idx + 1}.png')" class="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Download
+              </button>
+            </div>
+            <div class="border-t border-gray-100 pt-2">
+              <div class="flex gap-1.5">
+                <input id="edit-prompt-${idx}" type="text" placeholder="Edit: e.g. Add 'Shop Now' button..."
+                  class="flex-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-transparent" />
+                <button id="edit-btn-${idx}" onclick="editImage(${idx})"
+                  class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md transition-colors flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                  Edit
+                </button>
+              </div>
+              <p id="edit-status-${idx}" class="text-[10px] text-gray-400 mt-1 hidden"></p>
+            </div>
+          </div>
+        `;
+        card.dataset.b64 = b64Data;
+        gallery.appendChild(card);
+      });
+    }
+
+    async function editImage(idx) {
+      const input = document.getElementById(`edit-prompt-${idx}`);
+      const btn = document.getElementById(`edit-btn-${idx}`);
+      const status = document.getElementById(`edit-status-${idx}`);
+      const imgEl = document.getElementById(`img-display-${idx}`);
+      const card = imgEl.closest('.image-card');
+      const editPrompt = input.value.trim();
+
+      if (!editPrompt) { input.focus(); return; }
+
+      const b64Data = card.dataset.b64;
+      if (!b64Data) {
+        status.textContent = 'No image data available for editing.';
+        status.className = 'text-[10px] text-red-500 mt-1';
+        status.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Editing...';
+      status.textContent = 'Sending to Gemini for editing...';
+      status.className = 'text-[10px] text-blue-500 mt-1';
+      status.classList.remove('hidden');
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 120000);
+
+        const resp = await fetch('/v1/edit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image_base64: b64Data, edit_prompt: editPrompt }),
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+
+        const result = await resp.json();
+
+        if (!resp.ok) {
+          const errMsg = result.error?.message || 'Edit failed.';
+          status.textContent = errMsg;
+          status.className = 'text-[10px] text-red-500 mt-1';
+          return;
+        }
+
+        const newB64 = result.image?.base64_data;
+        if (newB64) {
+          imgEl.src = `data:image/png;base64,${newB64}`;
+          card.dataset.b64 = newB64;
+          status.textContent = 'Edit applied! You can edit again or download.';
+          status.className = 'text-[10px] text-green-600 mt-1';
+          input.value = '';
+
+          const dlBtn = card.querySelector('button[onclick^="downloadImage"]');
+          if (dlBtn) {
+            dlBtn.setAttribute('onclick', `downloadImage('data:image/png;base64,${newB64}', 'variant_${idx + 1}_edited.png')`);
+          }
+        } else {
+          status.textContent = 'No image returned from edit.';
+          status.className = 'text-[10px] text-red-500 mt-1';
+        }
+      } catch (err) {
+        status.textContent = err.name === 'AbortError' ? 'Edit timed out.' : `Edit failed: ${err.message}`;
+        status.className = 'text-[10px] text-red-500 mt-1';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Edit';
+      }
+    }
+
+    function downloadImage(src, filename) {
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = filename;
+      a.click();
+    }
+
+    function openModal(src) {
+      document.getElementById('modal-img').src = src;
+      document.getElementById('image-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== e.currentTarget && !e.target.closest('button')) return;
+      document.getElementById('image-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "_description": "Default layout for compositing reference images onto generated backgrounds. All values are configurable—no hardcoding in code. Override position/size/margin per-request via composite_layout in the API. Behavior flags (auto_remove_bg, drop_shadow) control per-overlay processing. z_order controls rendering order (lower = rendered first / behind higher values).",
+  "logo": {
+    "position": "top_left",
+    "size_pct": 0.15,
+    "margin_pct": 0.03,
+    "auto_remove_bg": true,
+    "drop_shadow": false,
+    "z_order": 2
+  },
+  "product": {
+    "position": "foreground_center",
+    "size_pct": 0.45,
+    "margin_pct": 0.08,
+    "auto_remove_bg": false,
+    "drop_shadow": true,
+    "z_order": 1
+  },
+  "_position_options": {
+    "logo": ["top_left", "top_right", "top_center", "bottom_left", "bottom_right", "bottom_center", "center_left", "center_right", "center"],
+    "product": ["foreground_center", "foreground_left", "foreground_right", "top_left", "top_right", "top_center", "bottom_left", "bottom_right", "bottom_center", "center_left", "center_right", "center"]
+  },
+  "_flag_descriptions": {
+    "auto_remove_bg": "When true, auto-detect and remove solid-color backgrounds from the overlay image before compositing. Useful for logos with solid backgrounds. Set false for product images where the background is part of the packaging.",
+    "drop_shadow": "When true, add a subtle drop shadow behind the overlay for natural depth. Useful for product images placed on surfaces.",
+    "z_order": "Rendering order. Lower values are rendered first (behind). Higher values rendered on top."
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "_description": "Per-platform content restrictions and recommended dimensions. Used for prompt injection and dimension resolution.",
+  "platforms": {
+    "meta_facebook_feed": {
+      "label": "Meta - Facebook Feed",
+      "supported_aspect_ratios": ["1:1", "4:5", "16:9"],
+      "recommended_dimensions": {"width": 1024, "height": 1024},
+      "content_restrictions": [
+        "No before/after images for health products",
+        "Lingerie allowed if non-sexual",
+        "No tobacco content",
+        "No sensationalized imagery"
+      ],
+      "safety_prompt_suffix": "The image must be suitable for Facebook advertising. No shocking or sensationalized content."
+    },
+    "meta_facebook_story": {
+      "label": "Meta - Facebook Story",
+      "supported_aspect_ratios": ["9:16"],
+      "recommended_dimensions": {"width": 768, "height": 1408},
+      "content_restrictions": ["Same as Facebook Feed"],
+      "safety_prompt_suffix": "The image must be suitable for Facebook Story advertising. Vertical composition."
+    },
+    "meta_instagram_feed": {
+      "label": "Meta - Instagram Feed",
+      "supported_aspect_ratios": ["1:1", "4:5"],
+      "recommended_dimensions": {"width": 1024, "height": 1024},
+      "content_restrictions": [
+        "No before/after images for health products",
+        "Lingerie allowed if non-sexual",
+        "No tobacco content"
+      ],
+      "safety_prompt_suffix": "The image must be suitable for Instagram feed advertising. Clean, visually appealing composition."
+    },
+    "meta_instagram_story": {
+      "label": "Meta - Instagram Story",
+      "supported_aspect_ratios": ["9:16"],
+      "recommended_dimensions": {"width": 768, "height": 1408},
+      "content_restrictions": ["Same as Instagram Feed"],
+      "safety_prompt_suffix": "The image must be suitable for Instagram Story advertising. Vertical composition."
+    },
+    "meta_instagram_reel": {
+      "label": "Meta - Instagram Reel",
+      "supported_aspect_ratios": ["9:16"],
+      "recommended_dimensions": {"width": 768, "height": 1408},
+      "content_restrictions": ["Same as Instagram Feed"],
+      "safety_prompt_suffix": "The image must be suitable for Instagram Reel advertising. Vertical composition."
+    },
+    "google_display": {
+      "label": "Google Display Network",
+      "supported_aspect_ratios": ["1:1", "16:9", "4:5"],
+      "recommended_dimensions": {"width": 1024, "height": 1024},
+      "content_restrictions": [
+        "No sexually explicit content",
+        "No counterfeit goods",
+        "No shocking content"
+      ],
+      "safety_prompt_suffix": "The image must comply with Google Ads display policies. Professional and appropriate for all audiences."
+    },
+    "google_discovery": {
+      "label": "Google Discovery Ads",
+      "supported_aspect_ratios": ["1:1", "4:5", "16:9"],
+      "recommended_dimensions": {"width": 1024, "height": 1024},
+      "content_restrictions": ["Same as Google Display"],
+      "safety_prompt_suffix": "The image must comply with Google Discovery Ads policies."
+    },
+    "tiktok_feed": {
+      "label": "TikTok In-Feed",
+      "supported_aspect_ratios": ["9:16", "1:1"],
+      "recommended_dimensions": {"width": 768, "height": 1408},
+      "content_restrictions": [
+        "No tobacco, e-cigarettes, or vaping",
+        "No weapons",
+        "No excessive skin exposure"
+      ],
+      "safety_prompt_suffix": "The image must comply with TikTok advertising policies. No tobacco, weapons, or excessive skin exposure."
+    },
+    "snapchat_ad": {
+      "label": "Snapchat Ad",
+      "supported_aspect_ratios": ["9:16"],
+      "recommended_dimensions": {"width": 768, "height": 1408},
+      "content_restrictions": [
+        "No alcohol for users under 21",
+        "No weight-loss supplements",
+        "No cosmetic surgery",
+        "No gambling in restricted markets"
+      ],
+      "safety_prompt_suffix": "The image must comply with Snapchat advertising guidelines."
+    },
+    "linkedin_feed": {
+      "label": "LinkedIn Sponsored Content",
+      "supported_aspect_ratios": ["1:1", "16:9"],
+      "recommended_dimensions": {"width": 1024, "height": 1024},
+      "content_restrictions": [
+        "Professional tone required",
+        "No dating-related imagery",
+        "No alcohol or tobacco"
+      ],
+      "safety_prompt_suffix": "The image must have a professional tone suitable for LinkedIn advertising. No casual or inappropriate content."
+    },
+    "x_timeline": {
+      "label": "X (Twitter) Timeline",
+      "supported_aspect_ratios": ["16:9", "1:1"],
+      "recommended_dimensions": {"width": 1152, "height": 768},
+      "content_restrictions": [
+        "No misleading or deceptive imagery"
+      ],
+      "safety_prompt_suffix": "The image must comply with X advertising policies."
+    },
+    "pinterest_pin": {
+      "label": "Pinterest Standard Pin",
+      "supported_aspect_ratios": ["2:3", "1:1"],
+      "recommended_dimensions": {"width": 768, "height": 1152},
+      "content_restrictions": [
+        "No shocking or offensive content"
+      ],
+      "safety_prompt_suffix": "The image must comply with Pinterest advertising guidelines. Visually inspiring composition."
+    },
+    "generic": {
+      "label": "Generic / Multi-platform",
+      "supported_aspect_ratios": ["1:1", "4:5", "16:9", "9:16", "2:3", "3:2"],
+      "recommended_dimensions": {"width": 1024, "height": 1024},
+      "content_restrictions": [],
+      "safety_prompt_suffix": "The image must be suitable for general advertising use across platforms."
+    }
+  }
+}
